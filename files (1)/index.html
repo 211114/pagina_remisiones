@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Selector compacto de productos NIMBU con orden editable y exportación a Excel.">
+  <title>Selector de productos NIMBU</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="jszip.min.js"></script>
+  <script defer src="jspdf.umd.min.js"></script>
+  <script defer src="jspdf.plugin.autotable.min.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="categories.js"></script>
+  <script defer src="word-template-cotizacion.js"></script>
+  <script defer src="word-template-remision.js"></script>
+  <script defer src="word-export.js"></script>
+  <script defer src="pdf-assets.js"></script>
+  <script defer src="pdf-export.js"></script>
+  <script defer src="json-export.js"></script>
+  <script defer src="export-ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">NIMBU · Catálogo de insumos</p>
+      <h1>Selector de productos</h1>
+    </div>
+    <div class="topbar__stats" aria-live="polite">
+      <span><strong id="catalogCount">153</strong> catálogo</span>
+      <span><strong id="selectedCount">0</strong> seleccionados</span>
+      <span><strong id="estimatedTotal">$0.00</strong> total</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="panel panel--catalog" aria-labelledby="catalogTitle">
+      <div class="panel__header">
+        <div>
+          <p class="panel__kicker">Lado izquierdo</p>
+          <h2 id="catalogTitle">Todos los productos</h2>
+        </div>
+        <span class="count-pill"><strong id="visibleCount">153</strong> visibles</span>
+      </div>
+
+      <div class="catalog-tools">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <span class="sr-only">Buscar producto</span>
+          <input id="searchInput" type="search" placeholder="Buscar producto, marca, unidad o lote…" autocomplete="off">
+        </label>
+        <button id="selectVisibleBtn" class="button button--secondary" type="button">Agregar visibles</button>
+        <button id="importJsonBtn" class="button button--json" type="button" title="Importar una selección guardada en JSON">⇪ Importar JSON</button>
+      </div>
+      <input id="jsonImportInput" type="file" accept="application/json,.json" hidden>
+
+      <div id="catalogEmpty" class="empty-state" hidden>
+        <strong>No encontramos productos</strong>
+        <span>Prueba con otra búsqueda.</span>
+      </div>
+      <div id="productList" class="catalog-list" aria-label="Lista alfabética de productos"></div>
+    </section>
+
+    <section class="panel panel--selected" aria-labelledby="selectedTitle">
+      <div class="panel__header panel__header--selected">
+        <div>
+          <p class="panel__kicker">Lado derecho</p>
+          <h2 id="selectedTitle">Productos seleccionados</h2>
+        </div>
+        <button id="clearBtn" class="button button--danger-ghost" type="button" disabled>Eliminar todos</button>
+      </div>
+
+      <div class="selected-columns" aria-hidden="true">
+        <span>NP</span><span>Producto / lote</span><span>Cantidad</span><span>Total</span><span>Acciones</span>
+      </div>
+
+      <div id="selectedEmpty" class="selected-empty">
+        <div class="selected-empty__icon">⇢</div>
+        <strong>Tu selección aparecerá aquí</strong>
+        <span>Agrega productos desde la lista izquierda. Después podrás cambiar cantidades, mover el orden o eliminarlos.</span>
+      </div>
+      <div id="selectedList" class="selected-list" aria-label="Productos seleccionados y ordenables"></div>
+    </section>
+  </main>
+
+  <aside id="exportBar" class="export-bar" aria-live="polite" hidden>
+    <div class="export-bar__info">
+      <strong id="exportSummary">0 productos seleccionados</strong>
+      <span>La Cotización y la Remisión agrupan los productos en FRUTAS FRESCAS, VERDURAS FRESCAS, CARNES DE PRIMERA, LÁCTEOS y ABARROTES.</span>
+    </div>
+    <div class="export-bar__actions">
+      <div class="doc-group">
+        <button id="exportCotizacionBtn" class="button button--word" type="button" title="Cotización en Word">🧾 Cotización</button>
+        <button id="exportCotizacionPdfBtn" class="button button--pdf" type="button" title="Cotización en PDF">📄 PDF</button>
+      </div>
+      <div class="doc-group">
+        <button id="exportRemisionBtn" class="button button--word" type="button" title="Remisión en Word">🚚 Remisión</button>
+        <button id="exportRemisionPdfBtn" class="button button--pdf" type="button" title="Remisión en PDF">📄 PDF</button>
+      </div>
+      <div class="doc-group">
+        <button id="exportJsonBtn" class="button button--json" type="button" title="Exportar la selección actual a un archivo JSON">⇩ JSON</button>
+      </div>
+      <button id="exportBtn" class="button button--excel" type="button">▦ Excel</button>
+    </div>
+  </aside>
+
+  <div id="docModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+      <h3 id="docModalTitle">Datos del documento</h3>
+      <label class="modal-field">
+        <span>Número de documento</span>
+        <input id="docNumero" type="text" inputmode="numeric" placeholder="Ej. 321" autocomplete="off">
+      </label>
+      <label class="modal-field">
+        <span>Ciudad</span>
+        <input id="docCiudad" type="text" value="CHIAPA DE CORZO" autocomplete="off">
+      </label>
+      <label class="modal-field">
+        <span>Fecha</span>
+        <input id="docFecha" type="date">
+      </label>
+      <label class="modal-field" id="docRecibeWrap" hidden>
+        <span>Recibe por parte de (opcional)</span>
+        <input id="docRecibe" type="text" placeholder="Ej. DIRECCIÓN DE..." autocomplete="off">
+      </label>
+      <div class="modal-actions">
+        <button id="docModalCancel" class="button button--secondary" type="button">Cancelar</button>
+        <button id="docModalConfirm" class="button button--excel" type="button">Generar documento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="loader-card" role="status" aria-live="assertive">
+      <div class="spinner" aria-hidden="true"></div>
+      <strong>Generando el documento…</strong>
+      <span>Conservando productos, lotes, estilos y membrete.</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

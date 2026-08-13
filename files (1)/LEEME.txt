@@ -1,0 +1,68 @@
+SELECTOR DE PRODUCTOS NIMBU — COTIZACIÓN Y REMISIÓN EN WORD Y EN PDF
+
+1. Extrae completamente el archivo ZIP.
+2. Mantén juntos TODOS estos archivos en la misma carpeta:
+   - index.html
+   - styles.css
+   - app.js
+   - jszip.min.js
+   - categories.js
+   - word-template-cotizacion.js
+   - word-template-remision.js
+   - word-export.js
+   - jspdf.umd.min.js
+   - jspdf.plugin.autotable.min.js
+   - pdf-assets.js
+   - pdf-export.js
+   - export-ui.js
+3. Abre index.html con Google Chrome o Microsoft Edge.
+4. Selecciona los productos y modifica cantidades como antes.
+5. En la barra inferior hay 5 botones agrupados en 3 bloques:
+   - 🧾 Cotización  /  📄 PDF  → la misma cotización, en Word o en PDF.
+   - 🚚 Remisión    /  📄 PDF  → la misma remisión, en Word o en PDF.
+   - ▦ Excel        → igual que siempre: solo seleccionados, NP progresivo
+     y lote/SKU protegido.
+
+Todos (Cotización y Remisión, en Word o PDF) agrupan los productos en
+FRUTAS FRESCAS, VERDURAS FRESCAS, CARNES DE PRIMERA, LÁCTEOS y ABARROTES,
+con NP progresivo. Al pulsar cualquiera de los 4 botones de documento se
+abre el mismo cuadro para escribir número, ciudad, fecha (y en Remisión,
+quién recibe).
+
+DIFERENCIA ENTRE EL WORD Y EL PDF
+- El Word (.docx) reutiliza tu plantilla original completa (membrete,
+  tabla, colores, bordes) tal cual: solo se clonan filas para los
+  productos, así que es una copia fiel byte por byte de tu diseño.
+- El PDF no se puede "clonar" así en el navegador, así que se vuelve a
+  dibujar desde cero con el mismo logo, franja lateral, recuadro,
+  colores y estructura de tabla que tu plantilla, para que se vea lo más
+  parecido posible. Si necesitas el documento EXACTO al 100%, usa el
+  botón de Word; si solo necesitas un PDF listo para enviar por correo o
+  imprimir, usa el botón de PDF.
+
+CÓMO FUNCIONA POR DENTRO (por si luego quieres ajustarlo)
+- categories.js clasifica cada uno de los 153 productos del catálogo en
+  una de las 5 categorías (PRODUCT_CATEGORY_BY_ID). Si agregas productos
+  nuevos al catálogo, clasifícalos ahí también.
+- word-template-cotizacion.js / word-template-remision.js: copia en
+  base64 de tus .docx originales.
+- word-export.js: arma el Word (clona filas de la plantilla, calcula
+  IVA/subtotal/total, agrupa por categoría).
+- pdf-assets.js: el logo de NIMBU en base64, para dibujar el PDF.
+- pdf-export.js: arma el PDF con jsPDF + jspdf-autotable (columnas,
+  colores, membrete, total y firmas).
+- jspdf.umd.min.js / jspdf.plugin.autotable.min.js: librerías para
+  generar PDF en el navegador, sin conexión a internet.
+- export-ui.js: los 5 botones de la barra inferior y el cuadro donde
+  escribes número/ciudad/fecha/recibe; también mantiene la barra
+  siempre delgada y horizontal, ajustando el espacio reservado según su
+  altura real (no vuelve a tapar la lista aunque cambie el número de
+  botones o el ancho de pantalla).
+
+IMPORTANTE
+- Esta versión funciona sin conexión a internet.
+- No abras index.html directamente dentro del ZIP: primero extrae toda la carpeta.
+- El Excel generado conserva el LOTE/SKU original, muestra solo productos
+  seleccionados, agrega NP y permite editar únicamente CANTIDAD.
+- La Cotización y la Remisión (Word) son documentos normales de Word:
+  puedes abrirlos y editarlos como cualquier .docx antes de enviarlos.
